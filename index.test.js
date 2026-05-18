@@ -11,6 +11,13 @@ test("parseBranchesInput supports JSON arrays", () => {
   assert.deepEqual(parseBranchesInput('["main","next"]'), ["main", "next"]);
 });
 
+test("parseBranchesInput throws a clear error for invalid JSON arrays", () => {
+  assert.throws(() => parseBranchesInput("[main,next]"), {
+    message:
+      'Invalid branches input. Use a valid JSON array (e.g. ["main","next"]) or a comma-separated list.',
+  });
+});
+
 test("run sets released false when semantic-release returns no release", async () => {
   const outputs = new Map();
   const fakeCore = {

@@ -12,7 +12,13 @@ function parseBranchesInput(raw) {
   }
 
   if (value.startsWith("[")) {
-    return JSON.parse(value);
+    try {
+      return JSON.parse(value);
+    } catch (error) {
+      throw new Error(
+        "Invalid branches input. Use a valid JSON array (e.g. [\"main\",\"next\"]) or a comma-separated list."
+      );
+    }
   }
 
   return value
