@@ -1,0 +1,17 @@
+{
+  "name": "semantic-release-action",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GitHub Actions JavaScript action for semantic-release",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@actions/core": "^1.11.1",
+    "semantic-release": "^24.2.9"
+  }
+}

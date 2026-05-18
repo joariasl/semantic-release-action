@@ -1,0 +1,27 @@
+name: semantic-release-action
+description: Run semantic-release from a JavaScript GitHub Action
+inputs:
+  working_directory:
+    description: The directory where semantic-release runs
+    required: false
+    default: .
+  dry_run:
+    description: Run semantic-release in dry-run mode
+    required: false
+    default: "false"
+  branches:
+    description: JSON array or comma-separated branch list passed to semantic-release
+    required: false
+    default: ""
+outputs:
+  released:
+    description: true when a release is published
+  version:
+    description: next release version
+  git_tag:
+    description: next release git tag
+  git_head:
+    description: next release commit SHA
+runs:
+  using: node20
+  main: index.js
