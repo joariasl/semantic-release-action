@@ -12,10 +12,10 @@ test("parseBranchesInput supports JSON arrays", () => {
 });
 
 test("parseBranchesInput throws a clear error for invalid JSON arrays", () => {
-  assert.throws(() => parseBranchesInput("[main,next]"), {
-    message:
-      'Invalid branches input. Use a valid JSON array (e.g. ["main","next"]) or a comma-separated list.',
-  });
+  assert.throws(
+    () => parseBranchesInput("[main,next]"),
+    /Invalid branches input\. Use a valid JSON array \(e\.g\. \["main","next"\]\) or a comma-separated list\. Parse error:/
+  );
 });
 
 test("run sets released false when semantic-release returns no release", async () => {

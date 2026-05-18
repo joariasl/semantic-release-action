@@ -16,7 +16,9 @@ function parseBranchesInput(raw) {
       return JSON.parse(value);
     } catch (error) {
       throw new Error(
-        "Invalid branches input. Use a valid JSON array (e.g. [\"main\",\"next\"]) or a comma-separated list."
+        `Invalid branches input. Use a valid JSON array (e.g. ["main","next"]) or a comma-separated list. Parse error: ${
+          error instanceof Error ? error.message : String(error)
+        }`
       );
     }
   }

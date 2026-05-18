@@ -15,13 +15,13 @@ inputs:
     default: ""
 outputs:
   released:
-    description: true when a release is published
+    description: True when a release is published
   version:
-    description: next release version
+    description: Next release version
   git_tag:
-    description: next release git tag
+    description: Next release git tag
   git_head:
-    description: next release commit SHA
+    description: Next release commit SHA
 runs:
   using: node20
   main: index.js
