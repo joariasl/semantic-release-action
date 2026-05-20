@@ -1,27 +1,121 @@
 import * as core from '@actions/core'
-import { wait } from './wait.js'
+import { createRequire } from 'node:module'
+
+type SemanticReleaseResult =
+  | {
+      nextRelease: {
+        version: string
+        gitTag: string
+        gitHead: string
+      }
+    }
+  | false
+  | null
+  | undefined
+
+type SemanticReleaseFunction = (
+  options: {
+    branches?: string[]
+    dryRun: boolean
+  },
+  context: {
+    cwd: string
+    env: NodeJS.ProcessEnv
+    stdout: NodeJS.WriteStream
+    stderr: NodeJS.WriteStream
+  }
+) => Promise<SemanticReleaseResult>
+
+type RunDependencies = {
+  core?: typeof core
+  semanticRelease?: SemanticReleaseFunction
+}
+
+export function parseBranchesInput(raw: string): string[] | undefined {
+  const value = raw.trim()
+  if (!value) {
+    return undefined
+  }
+
+  if (value.startsWith('[')) {
+    try {
+      const parsed = JSON.parse(value)
+      if (!Array.isArray(parsed)) {
+        throw new Error('JSON input must be an array')
+      }
+
+      return parsed.map((branch) => String(branch).trim()).filter(Boolean)
+    } catch (error) {
+      throw new Error(
+        `Invalid branches input. Use a valid JSON array (e.g. ["main","next"]) or a comma-separated list. Parse error: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+        { cause: error }
+      )
+    }
+  }
+
+  return value
+    .split(',')
+    .map((branch) => branch.trim())
+    .filter(Boolean)
+}
 
 /**
- * The main function for the action.
- *
- * @returns Resolves when the action is complete.
+ * Runs semantic-release and exports release metadata as action outputs.
  */
-export async function run(): Promise<void> {
+export async function run(deps: RunDependencies = {}): Promise<void> {
+  const toolkit = deps.core ?? core
+
   try {
-    const ms: string = core.getInput('milliseconds')
+    const workingDirectory = toolkit.getInput('working_directory') || '.'
+    const dryRun = toolkit.getBooleanInput('dry_run')
+    const branches = parseBranchesInput(toolkit.getInput('branches'))
+    const release =
+      deps.semanticRelease ?? (await loadSemanticRelease(workingDirectory))
 
-    // Debug logs are only output if the `ACTIONS_STEP_DEBUG` secret is true
-    core.debug(`Waiting ${ms} milliseconds ...`)
+    const result = await release(
+      {
+        branches,
+        dryRun
+      },
+      {
+        cwd: workingDirectory,
+        env: process.env,
+        stdout: process.stdout,
+        stderr: process.stderr
+      }
+    )
 
-    // Log the current timestamp, wait, then log the new timestamp
-    core.debug(new Date().toTimeString())
-    await wait(parseInt(ms, 10))
-    core.debug(new Date().toTimeString())
+    if (!result || !result.nextRelease) {
+      toolkit.setOutput('released', 'false')
+      return
+    }
 
-    // Set outputs for other workflow steps to use
-    core.setOutput('time', new Date().toTimeString())
+    toolkit.setOutput('released', 'true')
+    toolkit.setOutput('version', result.nextRelease.version)
+    toolkit.setOutput('git_tag', result.nextRelease.gitTag)
+    toolkit.setOutput('git_head', result.nextRelease.gitHead)
   } catch (error) {
-    // Fail the workflow run if an error occurs
-    if (error instanceof Error) core.setFailed(error.message)
+    toolkit.setFailed(error instanceof Error ? error.message : String(error))
   }
+}
+
+async function loadSemanticRelease(
+  workingDirectory: string
+): Promise<SemanticReleaseFunction> {
+  const require = createRequire(import.meta.url)
+  const modulePath = require.resolve('semantic-release', {
+    paths: [workingDirectory]
+  })
+  const semanticReleaseModule = await import(modulePath)
+  const semanticRelease = semanticReleaseModule.default
+
+  if (typeof semanticRelease !== 'function') {
+    throw new Error(
+      'Failed to load semantic-release from the working directory'
+    )
+  }
+
+  return semanticRelease as SemanticReleaseFunction
 }
