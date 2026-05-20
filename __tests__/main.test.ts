@@ -37,9 +37,20 @@ describe('main.ts', () => {
     expect(parseBranchesInput('["main","next"]')).toEqual(['main', 'next'])
   })
 
+  it('filters empty branch entries from both input formats', () => {
+    expect(parseBranchesInput('main, , next')).toEqual(['main', 'next'])
+    expect(parseBranchesInput('["main","","next"]')).toEqual(['main', 'next'])
+  })
+
   it('throws a clear error for malformed branch JSON', () => {
     expect(() => parseBranchesInput('[main,next]')).toThrow(
       /Invalid branches input\. Use a valid JSON array \(e\.g\. \["main","next"\]\) or a comma-separated list\. Parse error:/
+    )
+  })
+
+  it('throws a clear error for non-string branch entries in JSON input', () => {
+    expect(() => parseBranchesInput('["main",{"name":"next"}]')).toThrow(
+      /Invalid branches input\. Use a valid JSON array \(e\.g\. \["main","next"\]\) or a comma-separated list\. Parse error: JSON branch entries must be strings/
     )
   })
 

@@ -1,5 +1,6 @@
 import * as core from '@actions/core'
 import { createRequire } from 'node:module'
+import { join } from 'node:path'
 
 type SemanticReleaseResult =
   | {
@@ -44,7 +45,11 @@ export function parseBranchesInput(raw: string): string[] | undefined {
         throw new Error('JSON input must be an array')
       }
 
-      return parsed.map((branch) => String(branch).trim()).filter(Boolean)
+      if (parsed.some((branch) => typeof branch !== 'string')) {
+        throw new Error('JSON branch entries must be strings')
+      }
+
+      return parsed.map((branch) => branch.trim()).filter(Boolean)
     } catch (error) {
       throw new Error(
         `Invalid branches input. Use a valid JSON array (e.g. ["main","next"]) or a comma-separated list. Parse error: ${
@@ -104,10 +109,19 @@ export async function run(deps: RunDependencies = {}): Promise<void> {
 async function loadSemanticRelease(
   workingDirectory: string
 ): Promise<SemanticReleaseFunction> {
-  const require = createRequire(import.meta.url)
-  const modulePath = require.resolve('semantic-release', {
-    paths: [workingDirectory]
-  })
+  const require = createRequire(join(workingDirectory, 'package.json'))
+  let modulePath: string
+  try {
+    modulePath = require.resolve('semantic-release', {
+      paths: [workingDirectory]
+    })
+  } catch (error) {
+    throw new Error(
+      'semantic-release not found in working directory. Please ensure it is installed via npm ci or npm install.',
+      { cause: error }
+    )
+  }
+
   const semanticReleaseModule = await import(modulePath)
   const semanticRelease = semanticReleaseModule.default
 

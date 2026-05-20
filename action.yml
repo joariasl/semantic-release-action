@@ -10,7 +10,7 @@ inputs:
   working_directory:
     description: The directory where semantic-release runs
     required: false
-    default: .
+    default: '.'
   dry_run:
     description: Run semantic-release in dry-run mode
     required: false
