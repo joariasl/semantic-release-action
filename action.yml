@@ -1,23 +1,35 @@
-name: The name of your action here
-description: Provide a description here
-author: Your name or organization here
+name: semantic-release-action
+description: Run semantic-release from a JavaScript GitHub Action
+author: joariasl
 
-# Add your action's branding here. This will appear on the GitHub Marketplace.
 branding:
-  icon: heart
-  color: red
+  icon: package
+  color: purple
 
-# Define your inputs here.
 inputs:
-  milliseconds:
-    description: Your input description here
-    required: true
-    default: '1000'
+  working_directory:
+    description: The directory where semantic-release runs
+    required: false
+    default: '.'
+  dry_run:
+    description: Run semantic-release in dry-run mode
+    required: false
+    default: 'false'
+  branches:
+    description:
+      JSON array or comma-separated branch list passed to semantic-release
+    required: false
+    default: ''
 
-# Define your outputs here.
 outputs:
-  time:
-    description: Your output description here
+  released:
+    description: True when a release is published
+  version:
+    description: Next release version
+  git_tag:
+    description: Next release git tag
+  git_head:
+    description: Next release commit SHA
 
 runs:
   using: node24
